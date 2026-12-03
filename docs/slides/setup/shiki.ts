@@ -1,52 +1,37 @@
 import { defineShikiSetup } from '@slidev/types'
+import { F_BUILTIN, F_SPECIAL, languageF } from './langs/f'
 
-const languageF = {
-    name: 'f',
-    aliases: ['lang-f'],
-    scopeName: 'source.f',
-    patterns: [
-        { include: '#comment' },
-        { include: '#func-decl' },
-        { include: '#quote' },
-        { include: '#number' },
-        { include: '#boolean-null' },
-        { include: '#special-form' },
-        { include: '#builtin' },
-        { include: '#paren' },
+const specCodeTheme = {
+    name: 'spec-code',
+    bg: '#151513',
+    fg: '#efede8',
+    settings: [
+        {
+            scope: ['comment', 'punctuation.definition.comment'],
+            settings: { foreground: 'var(--text-muted)' },
+        },
+        {
+            scope: ['keyword', 'storage.type', 'storage.modifier', 'keyword.operator'],
+            settings: { foreground: 'var(--code-kw)' },
+        },
+        {
+            scope: ['entity.name.type', 'entity.name.function', 'support.type', 'support.class', 'support.function'],
+            settings: { foreground: 'var(--code-fn)' },
+        },
+        {
+            scope: ['string', 'constant.numeric', 'constant.language', 'constant.character'],
+            settings: { foreground: 'var(--code-lit)' },
+        },
+        {
+            scope: ['punctuation'],
+            settings: { foreground: 'var(--text-secondary)' },
+        },
+        {
+            scope: ['variable', 'entity.name.variable'],
+            settings: { foreground: 'var(--text-primary)' },
+        },
     ],
-    repository: {
-        comment: { name: 'comment.line.double-slash.f', match: '//.*$' },
-        'func-decl': {
-            match: '(?<![A-Za-z0-9])(func)\\s+([A-Za-z][A-Za-z0-9]*)',
-            captures: {
-                1: { name: 'keyword.control.f' },
-                2: { name: 'entity.name.function.f' },
-            },
-        },
-        quote: { name: 'keyword.operator.quote.f', match: "'" },
-        number: { name: 'constant.numeric.f', match: '(?<![A-Za-z0-9])[+-]?\\d+(?:\\.\\d+)?(?![A-Za-z0-9])' },
-        'boolean-null': { name: 'constant.language.f', match: '(?<![A-Za-z0-9])(?:true|false|null)(?![A-Za-z0-9])' },
-        'special-form': {
-            name: 'keyword.control.f',
-            match: '(?<![A-Za-z0-9])(?:quote|setq|func|lambda|prog|cond|while|return|break)(?![A-Za-z0-9])',
-        },
-        builtin: {
-            name: 'support.function.builtin.f',
-            match: '(?<![A-Za-z0-9])(?:plus|minus|times|divide|equal|nonequal|less|lesseq|greater|greatereq|and|or|xor|not|head|tail|cons|isint|isreal|isbool|isnull|isatom|islist|eval)(?![A-Za-z0-9])',
-        },
-        paren: { name: 'punctuation.paren.f', match: '[()]' },
-    },
 }
-
-const F_SPECIAL = new Set([
-    'quote', 'setq', 'func', 'lambda', 'prog', 'cond', 'while', 'return', 'break',
-])
-const F_BUILTIN = new Set([
-    'plus', 'minus', 'times', 'divide', 'equal', 'nonequal', 'less', 'lesseq',
-    'greater', 'greatereq', 'and', 'or', 'xor', 'not', 'head', 'tail', 'cons',
-    'isint', 'isreal', 'isbool', 'isnull', 'isatom', 'islist', 'eval',
-])
-const CPP_PRIM_TOKENS = new Set(['long', 'double', 'bool', 'int'])
 
 function textOf(node: any): string {
     if (!node) return ''
@@ -63,18 +48,70 @@ function addClass(node: any, cls: string) {
         : `${existing ?? ''} ${cls}`.trim()
 }
 
+function splitHashComments(node: any, prefix: string, inCommentRef: { value: boolean }) {
+    if (!Array.isArray(node.children)) return
+    const next: any[] = []
+    for (const child of node.children) {
+        if (child.type !== 'text') {
+            if (!inCommentRef.value && textOf(child).trim().startsWith(prefix)) {
+                inCommentRef.value = true
+                addClass(child, 'pd-f-comment')
+            } else {
+                splitHashComments(child, prefix, inCommentRef)
+            }
+            next.push(child)
+            continue
+        }
+        const val: string = child.value ?? ''
+        if (inCommentRef.value) {
+            next.push({
+                type: 'element',
+                tagName: 'span',
+                properties: { class: 'pd-f-comment' },
+                children: [{ type: 'text', value: val }],
+            })
+            continue
+        }
+        const idx = val.indexOf(prefix)
+        if (idx !== -1) {
+            if (idx > 0) next.push({ type: 'text', value: val.slice(0, idx) })
+            inCommentRef.value = true
+            next.push({
+                type: 'element',
+                tagName: 'span',
+                properties: { class: 'pd-f-comment' },
+                children: [{ type: 'text', value: val.slice(idx) }],
+            })
+        } else {
+            next.push(child)
+        }
+    }
+    node.children = next
+}
+
 export default defineShikiSetup(() => {
     return {
         themes: {
-            dark: 'vesper',
-            light: 'min-light',
+            dark: specCodeTheme as any,
+            light: specCodeTheme as any,
         },
-        langs: ['cpp', 'bash', 'lisp', languageF as any],
+        langs: ['cpp', 'bash', 'sh', 'lisp', languageF as any],
         transformers: [
             {
-                name: 'f-and-cpp-craft',
+                name: 'spec-code-craft',
+                pre(node) {
+                    const metaRaw: string = (this.options as any)?.meta?.__raw ?? ''
+                    const lang = this.options?.lang
+                    if (lang) {
+                        node.properties['data-lang'] = lang === 'lang-f' ? 'f' : lang
+                    }
+                    if (metaRaw.includes('prompt')) {
+                        addClass(node, 'spec-tty')
+                    }
+                },
                 line(node) {
-                    if (textOf(node).trimStart().startsWith('//')) {
+                    const trimmed = textOf(node).trimStart()
+                    if (trimmed.startsWith('//') || trimmed.startsWith('# ')) {
                         addClass(node, 'pd-f-comment')
                     }
                 },
@@ -89,6 +126,14 @@ export default defineShikiSetup(() => {
                         ? new Set(focusMatch[1].split(',').map((n) => Number(n.trim())))
                         : null
 
+                    if (lang === 'bash' || lang === 'sh') {
+                        for (const line of hast.children ?? []) {
+                            if (line.type !== 'element') continue
+                            splitHashComments(line, '#', { value: false })
+                        }
+                        return
+                    }
+
                     if (lang === 'cpp') {
                         let lineNo = 0
                         for (const line of hast.children ?? []) {
@@ -97,43 +142,6 @@ export default defineShikiSetup(() => {
                             if (focusLines && focusLines.has(lineNo)) {
                                 addClass(line, 'pd-cpp-focus')
                             }
-                            let inComment = false
-                            const visitCpp = (node: any) => {
-                                if (!Array.isArray(node.children)) return
-                                const next: any[] = []
-                                for (const child of node.children) {
-                                    if (child.type !== 'text') {
-                                        if (!inComment) {
-                                            const txt = textOf(child).trim()
-                                            if (txt.startsWith('//')) inComment = true
-                                            else if (CPP_PRIM_TOKENS.has(txt)) addClass(child, 'pd-cpp-prim')
-                                        }
-                                        visitCpp(child)
-                                        next.push(child)
-                                        continue
-                                    }
-                                    const val: string = child.value ?? ''
-                                    if (inComment) {
-                                        next.push(child)
-                                        continue
-                                    }
-                                    const cIdx = val.indexOf('//')
-                                    if (cIdx !== -1) {
-                                        if (cIdx > 0) next.push({ type: 'text', value: val.slice(0, cIdx) })
-                                        inComment = true
-                                        next.push({
-                                            type: 'element',
-                                            tagName: 'span',
-                                            properties: { class: 'pd-f-comment' },
-                                            children: [{ type: 'text', value: val.slice(cIdx) }],
-                                        })
-                                    } else {
-                                        next.push(child)
-                                    }
-                                }
-                                node.children = next
-                            }
-                            visitCpp(line)
                         }
                         return
                     }
@@ -224,12 +232,28 @@ export default defineShikiSetup(() => {
 
                                 if (commentPart) {
                                     inComment = true
-                                    nextChildren.push({
-                                        type: 'element',
-                                        tagName: 'span',
-                                        properties: { class: 'pd-f-comment' },
-                                        children: [{ type: 'text', value: commentPart }],
-                                    })
+                                    const resMatch = commentPart.match(/^(\/\/.*?\s?)(->\s.+)$/)
+                                    if (resMatch) {
+                                        nextChildren.push({
+                                            type: 'element',
+                                            tagName: 'span',
+                                            properties: { class: 'pd-f-comment' },
+                                            children: [{ type: 'text', value: resMatch[1] }],
+                                        })
+                                        nextChildren.push({
+                                            type: 'element',
+                                            tagName: 'span',
+                                            properties: { class: 'pd-f-result' },
+                                            children: [{ type: 'text', value: resMatch[2] }],
+                                        })
+                                    } else {
+                                        nextChildren.push({
+                                            type: 'element',
+                                            tagName: 'span',
+                                            properties: { class: 'pd-f-comment' },
+                                            children: [{ type: 'text', value: commentPart }],
+                                        })
+                                    }
                                 }
                             }
 

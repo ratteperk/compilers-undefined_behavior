@@ -1,48 +1,46 @@
 ---
-theme: seriph
-layout: default
+theme: ./theme
+layout: cover
 title: Language F — Compiler & Interpreter
 colorSchema: dark
-aspectRatio: 16/9
-canvasWidth: 980
-fonts:
-  sans: Geist
-  mono: Geist Mono
-  provider: google
-  weights: '400,500,600,700'
 lineNumbers: false
-highlighter: shiki
 exportFilename: team-undefined-behavior-f
 export:
   format: pdf
   dark: true
   withClicks: false
+themeConfig:
+  venue: Innopolis · Compilers Final Project
+  stack: C++17 · GNU Bison · Native CLI
+  footer: Team Undefined Behavior · Language F
+  stages:
+    - id: lex
+      label: LEX
+    - id: parse
+      label: PARSE
+    - id: sema
+      label: SEMA
+    - id: opt
+      label: OPT
+    - id: run
+      label: RUN
+kicker: Team Undefined Behavior
 ---
 
 <!-- ==================== SLIDE 1: COVER ==================== -->
 
-<div class="flex-1 flex flex-col justify-between pt-1 pd-cover-glow">
-<div class="flex items-center justify-between pb-3 border-b border-[var(--border-hairline)] font-mono text-[11px] tracking-[0.08em] uppercase text-[var(--text-muted)]">
-  <span>Innopolis &middot; Compilers Final Project</span>
-  <span>C++17 &middot; GNU Bison &middot; Native CLI</span>
-</div>
+<h1 class="text-[44px] font-semibold tracking-[-0.04em] leading-[1.05] text-[var(--text-primary)] mb-4">
+  Language F Compiler<br/>&amp; Tree-Walking Interpreter
+</h1>
 
-<div class="my-auto grid grid-cols-[1.35fr_1fr] gap-8 items-center">
-<div>
-  <div class="font-mono text-[12px] tracking-[0.12em] uppercase text-[var(--accent)] mb-3">
-    Team Undefined Behavior
-  </div>
-  <h1 class="text-[46px] font-medium tracking-[-0.04em] leading-[1.04] text-[var(--text-primary)] mb-5">
-    Language F Compiler<br/>&amp; Tree-Walking Interpreter
-  </h1>
-  <p class="text-[15.5px] text-[var(--text-secondary)] max-w-[490px] leading-relaxed">
-    A C++17 compiler and interpreter for F: UTF-8 lexer, Bison parser,
-    static checker, AST optimizer, and closures with <code class="text-[var(--accent)]">eval</code>.
-  </p>
-</div>
+<p class="text-[15.5px] text-[var(--text-secondary)] max-w-[490px] leading-relaxed">
+  A C++17 compiler and interpreter for F: UTF-8 lexer, Bison parser,
+  static checker, AST optimizer, and closures with <code class="text-[var(--accent)]">eval</code>.
+</p>
 
-<div class="pl-7 border-l border-[var(--border-hairline)]">
-<div class="pd-label">Closure + <span class="pd-file">eval</span> &middot; Test 29</div>
+::right::
+
+<div class="spec-label">Closure + <code>eval</code> &middot; Test 29</div>
 
 ```f
 (func makeEvalAdder (n)
@@ -53,51 +51,44 @@ export:
 // -> 12
 ```
 
-</div>
-</div>
+::bottom::
 
-<div class="grid grid-cols-12 gap-4 pt-4 border-t border-[var(--border-hairline)] text-[13px]">
-  <div class="col-span-6">
-    <div class="pd-label">Team Members</div>
-    <div class="text-[var(--text-primary)] font-medium">
-      Stepan Peredereev · Zagir Latypov · Nikita Zelenov
-    </div>
-  </div>
-  <div class="col-span-6 text-right">
-    <div class="pd-label">Repository (Public)</div>
-    <div class="font-mono text-[12.5px] text-[var(--accent)]">
-      github.com/ratteperk/compilers-undefined_behavior
-    </div>
+<div class="col-span-6">
+  <div class="spec-label">Team Members</div>
+  <div class="text-[var(--text-primary)] font-medium">
+    Stepan Peredereev &middot; Zagir Latypov &middot; Nikita Zelenov
   </div>
 </div>
+<div class="col-span-6 text-right">
+  <div class="spec-label">Repository (Public)</div>
+  <div class="font-mono text-[12.5px] text-[var(--accent)]">
+    github.com/ratteperk/compilers-undefined_behavior
+  </div>
 </div>
 
 ---
-layout: default
+layout: grid-band
+eyebrow: Problem & Scope
+heading: Compile & execute Language F
+fig: SEC 00
 ---
 
 <!-- ==================== SLIDE 2: TASK DESCRIPTION ==================== -->
 
-<StageHeader
-  eyebrow="Problem &amp; Scope"
-  title="Compile &amp; execute Language F"
-  stage="none"
-/>
-
-<div class="mt-5 flex flex-col gap-8">
-<div class="grid grid-cols-3 border-b border-[var(--border-hairline)] divide-x divide-[var(--border-hairline)]">
-  <div class="py-5 pr-5 border-t border-[var(--border-hairline)]">
-    <div class="pd-label">Source Language</div>
+<div class="mt-2 flex flex-col gap-7">
+<div class="spec-matrix grid-cols-3">
+  <div class="py-5 pr-5">
+    <div class="spec-label">Source Language</div>
     <div class="text-[15.5px] font-medium text-[var(--text-primary)]">Language F</div>
     <div class="text-[12.5px] text-[var(--text-secondary)] mt-1.5">Dynamic S-expr, 9 forms, 24 builtins</div>
   </div>
-  <div class="py-5 px-5 border-t border-[var(--border-hairline)]">
-    <div class="pd-label">Spec Challenge</div>
+  <div class="py-5 px-5">
+    <div class="spec-label">Spec Challenge</div>
     <div class="text-[15.5px] font-medium text-[var(--text-primary)]">Incomplete EBNF</div>
     <div class="text-[12.5px] text-[var(--text-secondary)] mt-1.5">Contradictory scoping &amp; missing rules</div>
   </div>
-  <div class="py-5 pl-5 border-t-2 border-[var(--accent)]">
-    <div class="pd-label text-[var(--accent)]!">Goal</div>
+  <div class="py-5 pl-5">
+    <div class="spec-label text-[var(--accent)]!">Goal</div>
     <div class="text-[15.5px] font-medium text-[var(--text-primary)]">Check, Fold &amp; Run</div>
     <div class="text-[12.5px] text-[var(--text-secondary)] mt-1.5">Valid AST output or live execution</div>
   </div>
@@ -105,13 +96,13 @@ layout: default
 
 <div class="grid grid-cols-2 gap-8">
   <div>
-    <div class="pd-label">Static Safety &amp; Optimization</div>
+    <div class="spec-label">Static Safety &amp; Optimization</div>
     <div class="text-[14.5px] text-[var(--text-secondary)] leading-relaxed">
       Catch scope, type, and div-by-zero errors before running, then fold pure subtrees to a fixed point using <span class="font-mono text-[var(--accent)]">AST = IR</span>.
     </div>
   </div>
   <div>
-    <div class="pd-label">Spec Hardening &amp; Runtime</div>
+    <div class="spec-label">Spec Hardening &amp; Runtime</div>
     <div class="text-[14.5px] text-[var(--text-secondary)] leading-relaxed">
       Resolve prose vs grammar conflicts and execute first-class closures with <span class="font-mono text-[var(--accent)]">live eval</span> in caller scope.
     </div>
@@ -125,65 +116,59 @@ layout: default
 </div>
 
 ---
-layout: default
+layout: grid-band
+eyebrow: Architecture
+heading: 5 stages, 1 binary, zero runtime deps
+fig: SYS 01
 ---
 
 <!-- ==================== SLIDE 3: ARCHITECTURE ==================== -->
 
-<StageHeader
-  eyebrow="Architecture"
-  title="5 stages, 1 binary, zero runtime deps"
-  stage="none"
-/>
-
-<div class="mt-4 flex flex-col gap-7">
-<div class="grid grid-cols-3 border-t border-b border-[var(--border-hairline)] divide-x divide-[var(--border-hairline)]">
+<div class="flex flex-col gap-6">
+<div class="spec-matrix grid-cols-3">
   <div class="py-3.5 pr-5">
-    <div class="pd-label">Stack</div>
-    <div class="text-[15px] font-medium text-[var(--text-primary)]">C++17 · Bison · Task</div>
+    <div class="spec-label">Stack</div>
+    <div class="text-[15px] font-medium text-[var(--text-primary)]">C++17 &middot; Bison &middot; Task</div>
     <div class="text-[12.5px] text-[var(--text-secondary)] mt-1">Zero external deps</div>
   </div>
   <div class="py-3.5 px-5">
-    <div class="pd-label">Binaries (POSIX CLI)</div>
+    <div class="spec-label">Binaries (POSIX CLI)</div>
     <div class="text-[15px] font-medium text-[var(--text-primary)]"><code>fcompiler</code> / <code>f_interpreter</code></div>
     <div class="text-[12.5px] text-[var(--text-secondary)] mt-1"><code>argv[0]</code> enables <code>--run</code></div>
   </div>
   <div class="py-3.5 pl-5">
-    <div class="pd-label">CLI Flags</div>
+    <div class="spec-label">CLI Flags</div>
     <div class="font-mono text-[12px] text-[var(--text-primary)] leading-relaxed">
-      --lex-only · --parse-only<br/>
-      --check-only · --dump-tree · --run
+      --lex-only &middot; --parse-only<br/>
+      --check-only &middot; --dump-tree &middot; --run
     </div>
   </div>
 </div>
 
 <div>
-  <div class="pd-label mb-3">Execution Pipeline</div>
+  <div class="spec-label mb-3">Execution Pipeline</div>
   <PipelineDiagram />
 </div>
 </div>
 
 ---
 layout: default
+eyebrow: lexer.hpp · lexer.cpp
+heading: Custom lexer with UTF-8 column tracking
+stage: lex
+fig: FIG 01
 ---
 
 <!-- ==================== SLIDE 4: LEXER ==================== -->
 
-<StageHeader
-  eyebrow="lexer.hpp · lexer.cpp"
-  title="Custom lexer with UTF-8 column tracking"
-  stage="lex"
-/>
-
-<div class="mt-3 flex flex-col gap-5">
-<div>
-  <div class="pd-label">Token Tape &middot; UTF-8 Column Index</div>
-  <LexerTape />
-</div>
+<div class="mt-1 flex flex-col gap-4">
+<FigureFrame fig="TAPE" label="Token Tape" meta="UTF-8 Column Index">
+  <LexerTape class="border-0!" />
+</FigureFrame>
 
 <div class="grid grid-cols-[415px_1fr] gap-6 items-start">
 <div>
-<div class="pd-label">Typed Token &middot; <span class="pd-file">lexer.hpp</span></div>
+<div class="spec-label">Typed Token &middot; <code>lexer.hpp</code></div>
 
 ```cpp
 using TokenLiteral = std::variant<
@@ -199,20 +184,21 @@ struct Token {
 </div>
 
 <div>
-  <div class="pd-label">Malformed Literals &amp; Non-ASCII Diagnostics</div>
-  <div class="border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
-  <div class="py-3.5">
+  <div class="spec-label">Malformed Literals &amp; Non-ASCII Diagnostics</div>
+  <div class="border-t border-[var(--border-strong)] border-b border-b-[var(--border-strong)] divide-y divide-[var(--border-hairline)]">
+  <div class="py-3">
     <div class="flex items-center justify-between mb-1.5">
-      <code class="pd-code-chip"><span class="text-[var(--err)] underline decoration-[var(--err)]/70">1</span>23abc</code>
+      <code class="pd-code-chip"><span class="text-[var(--err)] underline decoration-[var(--err)]/70">123abc</span></code>
+      <span class="spec-tag err">Malformed literal</span>
     </div>
     <div class="font-mono text-[12px] text-[var(--err)]">
       [line 1:1] Error: Malformed number literal '123abc'
     </div>
   </div>
-  <div class="py-3.5">
+  <div class="py-3">
     <div class="flex items-center justify-between mb-1.5">
       <code class="pd-code-chip">(setq <span class="text-[var(--warn)] underline decoration-[var(--warn)]/60">п</span>еременная 1)</code>
-      <span class="pd-tag warn">ASCII only · 1/word</span>
+      <span class="spec-tag warn">ASCII only &middot; 1/word</span>
     </div>
     <div class="font-mono text-[12px] text-[var(--warn)]">
       [line 1:7] Error: Non-ASCII character in 'переменная'
@@ -224,21 +210,20 @@ struct Token {
 </div>
 
 ---
-layout: default
+layout: split
+cols: 400px 1fr
+align: stretch
+eyebrow: parser.y · ast.hpp
+heading: Bison LALR(1) parser & arena-allocated AST
+stage: parse
+fig: FIG 02
 ---
 
 <!-- ==================== SLIDE 5: PARSER & AST ==================== -->
 
-<StageHeader
-  eyebrow="parser.y · ast.hpp"
-  title="Bison LALR(1) parser &amp; arena-allocated AST"
-  stage="parse"
-/>
-
-<div class="mt-3 grid grid-cols-[400px_1fr] gap-6 items-start">
 <div class="flex flex-col gap-4">
 <div>
-<div class="pd-label">AST Arena &amp; Node &middot; <span class="pd-file">ast.hpp</span></div>
+<div class="spec-label">AST Arena &amp; Node &middot; <code>ast.hpp</code></div>
 
 ```cpp
 // Pool owns all AST nodes via unique_ptr
@@ -255,7 +240,7 @@ struct Node {
 </div>
 
 <div>
-<div class="pd-label">Syntax Extensions &middot; <span class="pd-file">parser.y</span></div>
+<div class="spec-label">Syntax Extensions &middot; <code>parser.y</code></div>
 
 ```cpp
 Element : ... | QUOTE Element
@@ -267,33 +252,32 @@ List : LPAREN Elements RPAREN
 </div>
 </div>
 
-<div>
-  <div class="pd-label">Expanded AST for <span class="pd-file">'(1 (2 3))</span></div>
-  <AstDiagram />
-  <div class="mt-3 pt-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between font-mono text-[11.5px] text-[var(--text-muted)]">
-    <span>QUOTE desugars at parse time</span>
-    <span class="text-[var(--text-secondary)]">ASTContext owns Node* lifetimes</span>
-  </div>
-</div>
+::right::
+
+<FigureFrame fig="AST" label="Expanded AST for '(1 (2 3))" meta="desugared">
+  <AstDiagram class="border-0!" />
+</FigureFrame>
+
+<div class="mt-auto pt-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between font-mono text-[11.5px] text-[var(--text-muted)]">
+  <span>QUOTE desugars at parse time</span>
+  <span class="text-[var(--text-secondary)]">ASTContext owns Node* lifetimes</span>
 </div>
 
 ---
 layout: default
+eyebrow: analyzer.hpp · symbol_table.cpp
+heading: Function hoisting, types & break/return rules
+stage: sema
+fig: FIG 03
 ---
 
 <!-- ==================== SLIDE 6: SEMANTIC ANALYSIS ==================== -->
 
-<StageHeader
-  eyebrow="analyzer.hpp · symbol_table.cpp"
-  title="Function hoisting, types &amp; break/return rules"
-  stage="sema"
-/>
-
-<div class="mt-3 flex flex-col gap-3">
+<div class="mt-2 flex flex-col gap-3">
 <div class="grid grid-cols-[405px_52px_1fr] items-center">
-  <div class="pd-label mb-0">Checked AST Cases</div>
+  <div class="spec-label mb-0">Checked AST Cases</div>
   <div />
-  <div class="pd-label mb-0 pl-2">Static Rule &middot; <span class="pd-file">analyzer.cpp</span></div>
+  <div class="spec-label mb-0 pl-2">Static Rule &middot; <code>analyzer.cpp</code></div>
 </div>
 
 <SemaAnnotator />
@@ -306,25 +290,23 @@ layout: default
 
 ---
 layout: default
+eyebrow: optimizer.cpp
+heading: Fixed-point folding with side-effect guards
+stage: opt
+fig: FIG 04
 ---
 
 <!-- ==================== SLIDE 7: AST OPTIMIZER ==================== -->
 
-<StageHeader
-  eyebrow="optimizer.cpp"
-  title="Fixed-point folding with side-effect guards"
-  stage="opt"
-/>
-
-<div class="mt-3 flex flex-col gap-5">
+<div class="mt-2 flex flex-col gap-4">
 <div>
-  <div class="pd-label">Fixed-Point Folding</div>
+  <div class="spec-label">Fixed-Point Folding</div>
   <OptimizerFlow />
 </div>
 
 <div>
-<div class="pd-label">Where It Intentionally Stops</div>
-<div class="grid grid-cols-3 gap-4 border-t border-[var(--border-hairline)] pt-3">
+<div class="spec-label">Where It Intentionally Stops</div>
+<div class="grid grid-cols-3 gap-4 border-t border-[var(--border-strong)] pt-3">
 <div>
 
 ```f spot="setq"
@@ -332,7 +314,7 @@ layout: default
   (and false (setq x 1)))
 ```
 
-<div class="font-mono text-[11px] text-[var(--text-secondary)] mt-2.5 whitespace-nowrap">
+<div class="font-mono text-[11px] text-[var(--text-secondary)] mt-2 whitespace-nowrap">
   <span class="text-[var(--err)]">Stopped:</span> <code>!isPure()</code> &middot; <code>collectSetqTargets</code>
 </div>
 </div>
@@ -344,7 +326,7 @@ layout: default
   (and false (divide 1 y)))
 ```
 
-<div class="font-mono text-[11px] text-[var(--text-secondary)] mt-2.5 whitespace-nowrap">
+<div class="font-mono text-[11px] text-[var(--text-secondary)] mt-2">
   <span class="text-[var(--err)]">Stopped:</span> <code>isGuaranteedBool</code> &amp; runtime div/0
 </div>
 </div>
@@ -356,7 +338,7 @@ layout: default
   (func plus (x) x) (plus 2 3))
 ```
 
-<div class="font-mono text-[11px] text-[var(--text-secondary)] mt-2.5 whitespace-nowrap">
+<div class="font-mono text-[11px] text-[var(--text-secondary)] mt-2 whitespace-nowrap">
   <span class="text-[var(--accent)]">Stopped:</span> <code>isShadowed("plus")</code>
 </div>
 </div>
@@ -366,20 +348,18 @@ layout: default
 
 ---
 layout: default
+eyebrow: value.hpp · env.hpp
+heading: Tagged Values, immutable lists & lexical scopes
+stage: run
+fig: FIG 05
 ---
 
 <!-- ==================== SLIDE 8: RUNTIME TYPES & SCOPING ==================== -->
 
-<StageHeader
-  eyebrow="value.hpp · env.hpp"
-  title="Tagged Values, immutable lists &amp; lexical scopes"
-  stage="run"
-/>
-
-<div class="mt-3 flex flex-col gap-5">
+<div class="mt-2 flex flex-col gap-4">
 <div class="grid grid-cols-2 gap-6 items-start">
 <div>
-<div class="pd-label">Tagged Data &middot; <span class="pd-file">value.hpp</span></div>
+<div class="spec-label">Tagged Data &middot; <code>value.hpp</code></div>
 
 ```cpp
 using Variant = std::variant<
@@ -392,7 +372,7 @@ struct ConsCell { Value head; ListPtr tail; };
 </div>
 
 <div>
-<div class="pd-label">Scope Frame &middot; <span class="pd-file">env.hpp</span></div>
+<div class="spec-label">Scope Frame &middot; <code>env.hpp</code></div>
 
 ```cpp
 struct Env {
@@ -406,32 +386,29 @@ struct Env {
 </div>
 
 <div>
-  <div class="pd-label">How <span class="pd-file">setq</span> Stops at Function Boundaries &middot; Test 14</div>
+  <div class="spec-label">How <code>setq</code> Stops at Function Boundaries &middot; Test 14</div>
   <EnvChain />
 </div>
 </div>
 
 ---
 layout: default
+eyebrow: interpreter.cpp
+heading: Control-flow signals, closures & live eval
+stage: run
+fig: FIG 06
 ---
 
 <!-- ==================== SLIDE 9: EXECUTION & EVAL ==================== -->
 
-<StageHeader
-  eyebrow="interpreter.cpp"
-  title="Control-flow signals, closures &amp; live eval"
-  stage="run"
-/>
-
-<div class="mt-3 flex flex-col gap-4">
-<div>
-  <div class="pd-label">Runtime <span class="pd-file">eval</span> Feedback Loop</div>
-  <EvalLoop />
-</div>
+<div class="mt-2 flex flex-col gap-4">
+<FigureFrame fig="BUS" label="Runtime eval Feedback & Unwind" meta="caller env">
+  <EvalLoop class="border-0!" />
+</FigureFrame>
 
 <div class="grid grid-cols-[430px_1fr] gap-6 items-start">
 <div>
-<div class="pd-label">Signals &amp; Apply &middot; <span class="pd-file">interpreter.cpp</span></div>
+<div class="spec-label">Signals &amp; Apply &middot; <code>interpreter.cpp</code></div>
 
 ```cpp
 struct ExecResult {
@@ -447,7 +424,7 @@ if (b.name == "eval") {
 </div>
 
 <div>
-<div class="pd-label"><span class="pd-file">eval</span> Runs in Caller Scope</div>
+<div class="spec-label"><code>eval</code> Runs in Caller Scope</div>
 
 ```f
 // Edits caller's x -> 15
@@ -466,18 +443,14 @@ if (b.name == "eval") {
 </div>
 
 ---
-layout: default
+layout: grid-band
+eyebrow: Spec Audit
+heading: Fixing gaps & contradictions in the F spec
+fig: SPEC 01
 ---
 
 <!-- ==================== SLIDE 10: SPEC AMBIGUITIES ==================== -->
 
-<StageHeader
-  eyebrow="Spec Audit"
-  title="Fixing gaps &amp; contradictions in the F spec"
-  stage="none"
-/>
-
-<div class="mt-4">
 <table class="pd-table">
   <thead>
     <tr>
@@ -510,7 +483,7 @@ layout: default
     <tr>
       <td class="font-medium text-[var(--accent)]"><code>head '()</code> <span class="text-[var(--text-muted)]">&amp;</span> <code>equal</code></td>
       <td class="text-[var(--text-secondary)]">Empty list / null undefined</td>
-      <td class="text-[var(--text-primary)]"><span class="text-[var(--err)]">Error</span><span class="text-[var(--text-muted)]"> &middot; </span><code>isnull '() = <span class="text-[var(--f-lit)]">true</span></code></td>
+      <td class="text-[var(--text-primary)]"><span class="text-[var(--err)]">Error</span> <span class="text-[var(--text-muted)]">&middot;</span> <code>isnull '() = <span class="text-[var(--f-lit)]">true</span></code></td>
     </tr>
     <tr>
       <td class="font-medium text-[var(--accent)]"><code>return</code> <span class="text-[var(--text-primary)]">value</span></td>
@@ -519,60 +492,59 @@ layout: default
     </tr>
   </tbody>
 </table>
-</div>
 
 ---
-layout: default
+layout: grid-band
+eyebrow: Results
+heading: Results, limits & 62 automated tests
+fig: VERIFY
 ---
 
 <!-- ==================== SLIDE 11: RESULTS & LIMITATIONS ==================== -->
 
-<StageHeader
-  eyebrow="Results"
-  title="Results, limits &amp; 62 automated tests"
-  stage="none"
-/>
-
-<div class="mt-3 flex flex-col gap-5">
-<div class="grid grid-cols-2 border-t border-b border-[var(--border-hairline)] divide-x divide-[var(--border-hairline)]">
-  <div class="py-3.5 pr-6">
-    <div class="pd-label text-[var(--ok)]!">Done</div>
-    <div class="flex flex-col gap-1.5 text-[13px] text-[var(--text-primary)]">
-      <div>&middot; UTF-8 lexer, Bison parser, static sema</div>
-      <div>&middot; Fixed-point AST optimizer (&le;10 passes)</div>
-      <div>&middot; Lexical closures + live <code>eval</code></div>
+<div class="flex flex-col gap-4">
+<div class="spec-matrix grid-cols-2">
+  <div class="py-3 pr-6">
+    <div class="spec-label text-[var(--ok)]!">Done</div>
+    <div class="spec-list flex flex-col gap-1.5 text-[13px] text-[var(--text-primary)]">
+      <div>UTF-8 lexer, Bison parser, static sema</div>
+      <div>Fixed-point AST optimizer (&le;10 passes)</div>
+      <div>Lexical closures + live <code>eval</code></div>
     </div>
   </div>
-  <div class="py-3.5 pl-6">
-    <div class="pd-label text-[var(--warn)]!">Not Done / Scope</div>
-    <div class="flex flex-col gap-1.5 text-[13px] text-[var(--text-secondary)]">
-      <div>&middot; ASCII <code>A-Z/a-z</code> only (no Unicode / <code>_</code>)</div>
-      <div>&middot; AST tree-walker only (no bytecode / LLVM)</div>
-      <div>&middot; <code>eval</code> checked at runtime; max depth <code>2048</code></div>
+  <div class="py-3 pl-6">
+    <div class="spec-label text-[var(--warn)]!">Not Done / Scope</div>
+    <div class="spec-list flex flex-col gap-1.5 text-[13px] text-[var(--text-secondary)]">
+      <div>ASCII <code>A-Z/a-z</code> only (no Unicode / <code>_</code>)</div>
+      <div>AST tree-walker only (no bytecode / LLVM)</div>
+      <div><code>eval</code> checked at runtime; max depth <code>2048</code></div>
     </div>
   </div>
 </div>
 
-<div>
-  <div class="pd-label">Test Suites &middot; 62 / 62 Pass</div>
-  <TestSuiteReport />
+<div class="grid grid-cols-[190px_1fr] gap-6 items-start pt-1">
+  <div>
+    <div class="spec-label">Total Pass Rate</div>
+    <div class="spec-kpi text-[var(--ok)] pt-2">62 / 62</div>
+  </div>
+  <div>
+    <div class="spec-label">Test Suites</div>
+    <TestSuiteReport />
+  </div>
 </div>
 </div>
 
 ---
-layout: default
+layout: grid-band
+eyebrow: Team & Demo
+heading: Member contributions & live demo
+fig: END
 ---
 
 <!-- ==================== SLIDE 12: CONTRIBUTIONS & DEMO ==================== -->
 
-<StageHeader
-  eyebrow="Team &amp; Demo"
-  title="Member contributions &amp; live demo"
-  stage="none"
-/>
-
-<div class="mt-3 flex flex-col gap-4">
-<div class="grid grid-cols-3 border-t border-b border-[var(--border-hairline)] divide-x divide-[var(--border-hairline)]">
+<div class="flex flex-col gap-4">
+<div class="spec-matrix grid-cols-3">
   <div class="py-3.5 pr-5">
     <div class="text-[15px] font-medium text-[var(--text-primary)]">Stepan Peredereev</div>
     <div class="font-mono text-[11px] text-[var(--accent)] mt-1">02 PARSER &middot; 05 RUNTIME</div>
@@ -591,9 +563,9 @@ layout: default
 </div>
 
 <div>
-<div class="pd-label">Live CLI &amp; Frontend Verification</div>
+<div class="spec-label">Live CLI &amp; Frontend Verification</div>
 
-```bash
+```bash prompt
 task test:lexer && task test:parser   # frontend (33 inputs)
 task test && task test:runtime        # 17 sema + 12 opt + 33 runtime
 ./scripts/demo_optimizer.sh           # before/after AST diffs
@@ -602,7 +574,7 @@ echo '(plus 1 (times 2 3))' | ./f_interpreter
 
 </div>
 
-<div class="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between">
+<div class="pt-3 border-t border-[var(--border-strong)] flex items-center justify-between">
   <div>
     <div class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1">
       Live Demo &amp; Source

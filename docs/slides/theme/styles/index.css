@@ -1,0 +1,455 @@
+:root {
+    /* Anodized Carbon (Dark Instrument) */
+    --bg-canvas: #0c0c0b;
+    --bg-surface: #151513;
+    --bg-elevated: #1e1e1b;
+    --border-hairline: #2b2b27;
+    --border-strong: #46453e;
+    --border-rule: #6e6c64;
+
+    --text-primary: #efede8;
+    --text-secondary: #bcb9b0;
+    --text-muted: #9a978e;
+
+    /* Signal & Telemetry */
+    --accent: #f47944;
+    --ok: #46c88a;
+    --err: #f27272;
+    --warn: #e5a93b;
+
+    /* Unified Syntax Tokens (C++, Bash, F) */
+    --code-kw: #f07d4f;
+    --code-fn: #8cb4d8;
+    --code-lit: #dfd29c;
+    --f-lit: var(--code-lit);
+    --f-builtin: var(--code-fn);
+
+    --paren-0: #6b6961;
+    --paren-1: #9b988e;
+    --paren-2: #d69d6b;
+    --paren-3: #6ea89c;
+
+    --radius-frame: 2px;
+    --radius-chip: 2px;
+    --slidev-code-background: #151513;
+}
+
+html:not(.dark) {
+    /* Swiss Archival Paper */
+    --bg-canvas: #f2efe9;
+    --bg-surface: #e9e5dc;
+    --bg-elevated: #dfdad0;
+    --border-hairline: #cfc9bd;
+    --border-strong: #9e9789;
+    --border-rule: #141518;
+
+    --text-primary: #111214;
+    --text-secondary: #3f4148;
+    --text-muted: #565861;
+
+    --accent: #c93b08;
+    --ok: #047857;
+    --err: #b91c1c;
+    --warn: #b45309;
+
+    --code-kw: #c93b08;
+    --code-fn: #1d4ed8;
+    --code-lit: #0f766e;
+    --f-lit: var(--code-lit);
+    --f-builtin: var(--code-fn);
+
+    --paren-0: #78756c;
+    --paren-1: #45433d;
+    --paren-2: #b45309;
+    --paren-3: #0f766e;
+
+    --slidev-code-background: #e9e5dc;
+}
+
+.slidev-layout {
+    background: var(--bg-canvas) !important;
+    color: var(--text-primary) !important;
+    font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif !important;
+    font-variant-numeric: tabular-nums;
+    padding: 24px 40px 42px 40px !important;
+    font-size: 14px;
+    line-height: 1.44;
+    text-align: left !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+}
+
+:where(.slidev-layout) h1,
+:where(.slidev-layout) h2,
+:where(.slidev-layout) h3,
+:where(.slidev-layout) p {
+    margin: 0;
+    opacity: 1 !important;
+}
+
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3 {
+    font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif !important;
+    color: var(--text-primary);
+    letter-spacing: -0.032em;
+    font-weight: 600;
+    text-wrap: balance;
+}
+
+.slidev-layout code,
+.slidev-layout pre {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+    font-feature-settings: 'zero' 1, 'ss01' 1;
+}
+
+.slidev-layout :not(pre)>code {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-chip);
+    padding: 0 4px;
+    font-size: 0.88em;
+    font-weight: 500;
+    color: inherit;
+    white-space: nowrap;
+}
+
+.slidev-layout .font-mono :not(pre)>code {
+    font-size: 1em;
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+.slidev-layout :is(h1, h2, .spec-label, .pd-label) code,
+.slidev-layout table.pd-table td:first-child code {
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+.slidev-layout :not(pre)>code.pd-code-chip {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-chip);
+    padding: 1px 6px;
+    font-size: 0.89em;
+    font-weight: 400;
+}
+
+.slidev-layout .slidev-code-copy {
+    display: none !important;
+}
+
+/* Sharp schematic code frames */
+.slidev-layout .slidev-code-wrapper,
+.slidev-layout pre.shiki {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-frame);
+    margin: 0 !important;
+}
+
+.slidev-layout pre.shiki {
+    position: relative;
+    padding: 12px 15px !important;
+    font-size: 12.25px !important;
+    line-height: 1.5 !important;
+    overflow-x: auto;
+}
+
+.slidev-layout pre.shiki[data-lang]::after {
+    content: attr(data-lang);
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+.slidev-layout pre.shiki.spec-tty {
+    background: #080807 !important;
+    border-color: var(--border-strong);
+}
+
+html:not(.dark) .slidev-layout pre.shiki.spec-tty {
+    background: var(--bg-elevated) !important;
+}
+
+.slidev-layout pre.shiki.spec-tty .line::before {
+    content: '$ ';
+    color: var(--accent);
+    user-select: none;
+}
+
+:where(.slidev-layout) pre.pd-line-pre {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    font-size: 12px !important;
+    line-height: 1.48 !important;
+    color: var(--text-primary);
+    white-space: pre;
+}
+
+/* Blueprint crosshair canvas */
+.slidev-layout .spec-grid,
+.slidev-layout .pd-dot-grid {
+    background-color: var(--bg-surface);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13.5v5M13.5 16h5' stroke='rgba(255,255,255,0.075)' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 32px 32px;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-frame);
+}
+
+html:not(.dark) .slidev-layout .spec-grid,
+html:not(.dark) .slidev-layout .pd-dot-grid {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 13.5v5M13.5 16h5' stroke='rgba(17,18,20,0.10)' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* Registration corner ticks */
+.slidev-layout .spec-ticks {
+    position: relative;
+}
+
+.slidev-layout .spec-ticks::before,
+.slidev-layout .spec-ticks::after {
+    content: '';
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    pointer-events: none;
+}
+
+.slidev-layout .spec-ticks::before {
+    top: -1px;
+    left: -1px;
+    border-top: 1.5px solid var(--border-strong);
+    border-left: 1.5px solid var(--border-strong);
+}
+
+.slidev-layout .spec-ticks::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 1.5px solid var(--border-strong);
+    border-right: 1.5px solid var(--border-strong);
+}
+
+/* Unigrid 1px hairline matrix (header keeps the single 2px rule) */
+.slidev-layout .spec-matrix {
+    display: grid;
+    background: var(--border-hairline);
+    gap: 1px;
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border-strong);
+}
+
+.slidev-layout .spec-matrix>* {
+    background: var(--bg-canvas);
+}
+
+/* Hanging technical list markers */
+.slidev-layout .spec-list>div {
+    position: relative;
+    padding-left: 14px;
+}
+
+.slidev-layout .spec-list>div::before {
+    content: '▪';
+    position: absolute;
+    left: 0;
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 1.85;
+}
+
+/* Large KPI readout */
+.slidev-layout .spec-kpi {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Micro-typography & semantic labels */
+.slidev-layout .spec-label,
+.slidev-layout .pd-label {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.slidev-layout .spec-label code,
+.slidev-layout .pd-label code,
+.slidev-layout .pd-file {
+    font-size: 1em;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.slidev-layout .spec-tag,
+.slidev-layout .pd-tag {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.slidev-layout .spec-tag.accent,
+.slidev-layout .pd-tag.accent {
+    color: var(--accent);
+}
+
+.slidev-layout .spec-tag.ok,
+.slidev-layout .pd-tag.ok {
+    color: var(--ok);
+}
+
+.slidev-layout .spec-tag.err,
+.slidev-layout .pd-tag.err {
+    color: var(--err);
+}
+
+.slidev-layout .spec-tag.warn,
+.slidev-layout .pd-tag.warn {
+    color: var(--warn);
+}
+
+.slidev-layout .pd-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-frame);
+    padding: 14px 16px;
+}
+
+.slidev-layout .pd-node-edge {
+    border-radius: var(--radius-frame) !important;
+    box-shadow: none !important;
+}
+
+/* Tables */
+.slidev-layout table.pd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+
+.slidev-layout table.pd-table th {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 0 12px 9px 0;
+    border-bottom: 1px solid var(--border-strong);
+}
+
+.slidev-layout table.pd-table td {
+    padding: 11px 12px 11px 0;
+    border-bottom: 1px solid var(--border-hairline);
+    vertical-align: middle;
+}
+
+.slidev-layout table.pd-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Shiki overrides */
+.slidev-layout pre.shiki .pd-f-comment,
+.slidev-layout pre.shiki .pd-f-comment span {
+    color: var(--text-muted) !important;
+}
+
+.slidev-layout pre.shiki .pd-f-comment span.pd-f-result,
+.slidev-layout pre.shiki .pd-f-result {
+    color: var(--ok) !important;
+    font-weight: 500;
+}
+
+.slidev-layout pre.shiki .pd-f-kw {
+    color: var(--code-kw) !important;
+}
+
+.slidev-layout pre.shiki .pd-f-lit {
+    color: var(--f-lit) !important;
+}
+
+.slidev-layout pre.shiki .pd-f-builtin {
+    color: var(--f-builtin) !important;
+}
+
+.slidev-layout pre.shiki .pd-f-var {
+    color: var(--text-primary) !important;
+}
+
+.slidev-layout pre.shiki .pd-cpp-focus {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: -10px 0 0 -8px var(--accent), 0 0 0 2px color-mix(in srgb, var(--accent) 10%, transparent);
+    border-radius: 0;
+}
+
+.slidev-layout pre.shiki:has(.pd-cpp-focus) .line:not(.pd-cpp-focus) {
+    opacity: 0.42;
+}
+
+.slidev-layout pre.shiki .pd-paren-0 {
+    color: var(--paren-0) !important;
+}
+
+.slidev-layout pre.shiki .pd-paren-1 {
+    color: var(--paren-1) !important;
+}
+
+.slidev-layout pre.shiki .pd-paren-2 {
+    color: var(--paren-2) !important;
+}
+
+.slidev-layout pre.shiki .pd-paren-3 {
+    color: var(--paren-3) !important;
+}
+
+.slidev-layout pre.shiki .pd-spot-err,
+.slidev-layout pre.shiki .pd-spot-warn {
+    display: inline-block;
+    line-height: 1.25;
+    padding: 0;
+    border-radius: 1px;
+}
+
+.slidev-layout pre.shiki .pd-spot-err,
+.slidev-layout pre.shiki .pd-spot-err span {
+    color: var(--err) !important;
+    background: color-mix(in srgb, var(--err) 18%, transparent);
+}
+
+.slidev-layout pre.shiki .pd-spot-warn,
+.slidev-layout pre.shiki .pd-spot-warn span {
+    color: var(--accent) !important;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+
+@media print {
+    .slidev-layout * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

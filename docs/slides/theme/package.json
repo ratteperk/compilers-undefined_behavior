@@ -1,0 +1,26 @@
+{
+    "name": "slidev-theme-spec",
+    "version": "1.0.0",
+    "private": true,
+    "keywords": [
+        "slidev-theme",
+        "slidev"
+    ],
+    "engines": {
+        "slidev": ">=0.50.0"
+    },
+    "slidev": {
+        "colorSchema": "both",
+        "highlighter": "shiki",
+        "defaults": {
+            "aspectRatio": "16/9",
+            "canvasWidth": 980,
+            "fonts": {
+                "sans": "IBM Plex Sans",
+                "mono": "IBM Plex Mono",
+                "provider": "google",
+                "weights": "400,500,600,700"
+            }
+        }
+    }
+}

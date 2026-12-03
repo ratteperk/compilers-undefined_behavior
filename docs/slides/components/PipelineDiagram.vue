@@ -1,57 +1,104 @@
+<script setup lang="ts">
+import { computed, ref, unref, watch } from 'vue'
+import { useNav, useSlideContext } from '@slidev/client'
+
+const stages = [
+  { id: '01', name: 'LEXER', title: 'Hand-written', sub: 'UTF-8 · ASCII', edge: 'Token[]' },
+  { id: '02', name: 'PARSER', title: 'Bison LALR(1)', sub: 'ASTContext', edge: 'Node*' },
+  { id: '03', name: 'SEMA', title: 'Analyzer', sub: 'Scopes · checks', edge: 'AST=IR' },
+  { id: '04', name: 'OPT', title: 'Fixed-Point', sub: '<=10 passes', edge: 'folded' },
+  { id: '05', name: 'RUNTIME', title: 'Tree-Walker', sub: 'Value · Env', edge: '' },
+]
+
+const { $page } = useSlideContext()
+const { currentPage, isPrintMode } = useNav()
+const isEntered = computed(() => isPrintMode.value || currentPage.value === unref($page))
+
+const runKey = ref(0)
+watch(
+  isEntered,
+  (entered) => {
+    if (entered && !isPrintMode.value) runKey.value++
+  },
+  { immediate: true },
+)
+
+const selected = ref<number | null>(null)
+const toggle = (idx: number) => {
+  selected.value = selected.value === idx ? null : idx
+}
+</script>
+
 <template>
-  <div class="flex flex-col gap-5">
-    <div class="relative w-[900px]">
-      <!-- Single-row headers connected directly by tensioned arrows -->
-      <div class="relative h-[22px] font-mono text-[11px] flex items-center">
-        <svg viewBox="0 0 900 22" class="absolute inset-0 w-full h-full pointer-events-none">
-          <!-- 01 -> 02 (76..186) -->
-          <path d="M 76 11 H 104 M 158 11 H 184 M 180 7.5 L 185 11 L 180 14.5" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-linecap="square" />
-          <!-- 02 -> 03 (279..388) -->
-          <path d="M 279 11 H 312 M 355 11 H 386 M 382 7.5 L 387 11 L 382 14.5" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-linecap="square" />
-          <!-- 03 -> 04 (468..580) -->
-          <path d="M 468 11 H 496 M 552 11 H 578 M 574 7.5 L 579 11 L 574 14.5" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-linecap="square" />
-          <!-- 04 -> 05 (653..764) -->
-          <path d="M 653 11 H 684 M 734 11 H 762 M 758 7.5 L 763 11 L 758 14.5" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-linecap="square" />
-        </svg>
-
-        <span class="absolute left-0 text-[var(--text-muted)] whitespace-nowrap">01 &middot; LEXER</span>
-        <span class="absolute left-[131px] -translate-x-1/2 font-mono text-[10.5px] text-[var(--accent)] whitespace-nowrap">Token[]</span>
-
-        <span class="absolute left-[196px] text-[var(--text-muted)] whitespace-nowrap">02 &middot; PARSER</span>
-        <span class="absolute left-[333px] -translate-x-1/2 font-mono text-[10.5px] text-[var(--accent)] whitespace-nowrap">Node*</span>
-
-        <span class="absolute left-[398px] text-[var(--text-muted)] whitespace-nowrap">03 &middot; SEMA</span>
-        <span class="absolute left-[524px] -translate-x-1/2 font-mono text-[10.5px] text-[var(--accent)] whitespace-nowrap">AST=IR</span>
-
-        <span class="absolute left-[590px] text-[var(--text-muted)] whitespace-nowrap">04 &middot; OPT</span>
-        <span class="absolute left-[709px] -translate-x-1/2 font-mono text-[10.5px] text-[var(--accent)] whitespace-nowrap">folded</span>
-
-        <span class="absolute left-[774px] text-[var(--text-muted)] whitespace-nowrap">05 &middot; RUNTIME</span>
-      </div>
-
-      <!-- Stage descriptions cleanly aligned below each label -->
-      <div class="relative h-[46px] mt-2">
-        <div class="absolute left-0 top-0">
-          <div class="text-[14px] font-medium text-[var(--text-primary)] whitespace-nowrap">Hand-written</div>
-          <div class="font-mono text-[11px] text-[var(--text-secondary)] mt-1 whitespace-nowrap">UTF-8 &middot; ASCII</div>
+  <div class="flex flex-col gap-4 select-none">
+    <div
+      :key="runKey"
+      class="w-[900px] grid grid-cols-[140px_50px_140px_50px_140px_50px_140px_50px_140px] items-stretch"
+    >
+      <template v-for="(s, idx) in stages" :key="s.id">
+        <div
+          class="spec-ticks bg-[var(--bg-surface)] border px-3 py-2.5 rounded-[2px] flex flex-col justify-between cursor-pointer transition-opacity duration-200"
+          :class="[
+            selected === idx
+              ? 'border-[var(--accent)]'
+              : selected === null && isEntered && !isPrintMode
+                ? 'border-[var(--border-hairline)] node-trace'
+                : 'border-[var(--border-hairline)]',
+            selected !== null && selected !== idx ? 'opacity-55' : 'opacity-100',
+          ]"
+          :style="selected === null && isEntered && !isPrintMode ? { animationDelay: `${idx * 170}ms` } : undefined"
+          @click="toggle(idx)"
+        >
+          <div class="font-mono text-[10.5px] tracking-[0.06em] text-[var(--text-muted)]">
+            <span class="text-[var(--accent)]">{{ s.id }}</span> &middot; {{ s.name }}
+          </div>
+          <div class="mt-2">
+            <div class="text-[14px] font-medium text-[var(--text-primary)] leading-tight">
+              {{ s.title }}
+            </div>
+            <div class="font-mono text-[11px] text-[var(--text-secondary)] mt-1">
+              {{ s.sub }}
+            </div>
+          </div>
         </div>
-        <div class="absolute left-[196px] top-0">
-          <div class="text-[14px] font-medium text-[var(--text-primary)] whitespace-nowrap">Bison LALR(1)</div>
-          <div class="font-mono text-[11px] text-[var(--text-secondary)] mt-1 whitespace-nowrap">ASTContext</div>
+
+        <div v-if="idx < stages.length - 1" class="flex flex-col items-center justify-center">
+          <span
+            class="font-mono text-[10.5px] mb-1 leading-none whitespace-nowrap transition-opacity duration-200"
+            :class="selected === null || selected === idx ? 'text-[var(--accent)] opacity-100' : 'text-[var(--text-muted)] opacity-55'"
+          >
+            {{ s.edge }}
+          </span>
+          <svg viewBox="0 0 50 12" class="w-[50px] h-[12px]">
+            <circle
+              cx="3" cy="6" r="2.2"
+              fill="var(--bg-canvas)"
+              stroke="var(--accent)"
+              stroke-width="1.35"
+              :class="selected === null && isEntered && !isPrintMode ? 'port-in' : ''"
+              :style="selected === null && isEntered && !isPrintMode ? { animationDelay: `${idx * 170 + 20}ms` } : undefined"
+            />
+            <line
+              pathLength="100"
+              x1="5.5" y1="6" x2="43.5" y2="6"
+              :stroke="selected === idx ? 'var(--accent)' : 'var(--border-strong)'"
+              stroke-width="1.5"
+              stroke-dasharray="100"
+              :class="selected === null && isEntered && !isPrintMode ? 'bus-draw' : ''"
+              :style="selected === null && isEntered && !isPrintMode ? { animationDelay: `${idx * 170 + 60}ms` } : undefined"
+            />
+            <path
+              d="M 40 2.5 L 44.5 6 L 40 9.5"
+              fill="none"
+              :stroke="selected === idx ? 'var(--accent)' : 'var(--border-strong)'"
+              stroke-width="1.5"
+              stroke-linecap="square"
+              :class="selected === null && isEntered && !isPrintMode ? 'tip-in' : ''"
+              :style="selected === null && isEntered && !isPrintMode ? { animationDelay: `${idx * 170 + 200}ms` } : undefined"
+            />
+          </svg>
         </div>
-        <div class="absolute left-[398px] top-0">
-          <div class="text-[14px] font-medium text-[var(--text-primary)] whitespace-nowrap">Analyzer</div>
-          <div class="font-mono text-[11px] text-[var(--text-secondary)] mt-1 whitespace-nowrap">Scopes &middot; checks</div>
-        </div>
-        <div class="absolute left-[590px] top-0">
-          <div class="text-[14px] font-medium text-[var(--text-primary)] whitespace-nowrap">Fixed-Point</div>
-          <div class="font-mono text-[11px] text-[var(--text-secondary)] mt-1 whitespace-nowrap">&le;10 passes</div>
-        </div>
-        <div class="absolute left-[774px] top-0">
-          <div class="text-[14px] font-medium text-[var(--text-primary)] whitespace-nowrap">Tree-Walker</div>
-          <div class="font-mono text-[11px] text-[var(--text-secondary)] mt-1 whitespace-nowrap">Value &middot; Env</div>
-        </div>
-      </div>
+      </template>
     </div>
 
     <div class="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between font-mono text-[11.5px] text-[var(--text-muted)]">
@@ -61,3 +108,63 @@
     </div>
   </div>
 </template>
+
+<style scoped>
+@keyframes node-trace {
+  0%, 100% {
+    border-color: var(--border-hairline);
+  }
+  35%, 60% {
+    border-color: var(--accent);
+  }
+}
+
+@keyframes port-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bus-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.node-trace {
+  animation: node-trace 380ms ease-out both;
+}
+
+.port-in {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: port-in 140ms ease-out both;
+}
+
+.bus-draw {
+  animation: bus-draw 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tip-in {
+  animation: tip-in 140ms ease-out both;
+}
+</style>

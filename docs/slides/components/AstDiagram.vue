@@ -1,55 +1,208 @@
-<template>
-  <div class="pd-dot-grid rounded-[6px] py-4 px-3">
-    <div class="relative w-[444px] h-[204px] mx-auto select-none font-mono text-[11.5px]">
-      <svg viewBox="0 0 444 204" class="absolute inset-0 w-full h-full pointer-events-none">
-        <path d="M 195 32 C 195 47, 94 45, 94 60" fill="none" stroke="var(--border-strong)" stroke-width="1.3" />
-        <path d="M 195 32 C 195 47, 298 45, 298 60" fill="none" stroke="var(--border-strong)" stroke-width="1.3" />
-        <path d="M 298 86 C 298 101, 212 99, 212 114" fill="none" stroke="var(--border-strong)" stroke-width="1.3" />
-        <path d="M 298 86 C 298 101, 366 99, 366 114" fill="none" stroke="var(--border-strong)" stroke-width="1.3" />
-        <path d="M 366 140 C 366 155, 316 153, 316 168" fill="none" stroke="var(--border-strong)" stroke-width="1.3" />
-        <path d="M 366 140 C 366 155, 412 153, 412 168" fill="none" stroke="var(--border-strong)" stroke-width="1.3" />
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useSlideSteps } from '../composables/useSlideSteps'
 
-        <!-- Hollow pins on parent outputs and child inputs (none below leaf bottoms) -->
-        <circle cx="195" cy="32" r="2.5" fill="var(--bg-canvas)" stroke="var(--accent)" stroke-width="1.3" />
-        <circle cx="94" cy="60" r="2.2" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
-        <circle cx="298" cy="60" r="2.2" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
-        <circle cx="298" cy="86" r="2.2" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
-        <circle cx="212" cy="114" r="2.2" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
-        <circle cx="366" cy="114" r="2.2" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
-        <circle cx="366" cy="140" r="2.2" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
-        <circle cx="316" cy="168" r="2.2" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
-        <circle cx="412" cy="168" r="2.2" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.2" />
+const { step, next, isPrintMode } = useSlideSteps(3, { printStep: 4 })
+const isSettled = computed(() => step.value >= 4 || isPrintMode.value)
+</script>
+
+<template>
+  <div class="spec-grid py-7 px-3 select-none cursor-pointer" @click="next">
+    <div class="relative w-[444px] h-[204px] mx-auto font-mono text-[11.5px]">
+      <svg viewBox="0 0 444 204" class="absolute inset-0 w-full h-full pointer-events-none">
+        <path
+          pathLength="100"
+          d="M 175 32 V 46 H 74 V 60"
+          fill="none"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          stroke-dasharray="100"
+          class="transition-all duration-350 ease-out"
+          :style="{ strokeDashoffset: step >= 1 ? 0 : 100 }"
+        />
+
+        <path
+          pathLength="100"
+          d="M 175 32 V 46 H 278 V 60"
+          fill="none"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          stroke-dasharray="100"
+          class="transition-all duration-350 ease-out"
+          :style="{ strokeDashoffset: step >= 2 ? 0 : 100 }"
+        />
+
+        <path
+          pathLength="100"
+          d="M 278 86 V 100 H 192 V 114"
+          fill="none"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          stroke-dasharray="100"
+          class="transition-all duration-350 ease-out delay-100"
+          :style="{ strokeDashoffset: step >= 2 ? 0 : 100 }"
+        />
+        <path
+          pathLength="100"
+          d="M 278 86 V 100 H 346 V 114"
+          fill="none"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          stroke-dasharray="100"
+          class="transition-all duration-350 ease-out delay-100"
+          :style="{ strokeDashoffset: step >= 2 ? 0 : 100 }"
+        />
+
+        <path
+          pathLength="100"
+          d="M 346 140 V 154 H 296 V 168"
+          fill="none"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          stroke-dasharray="100"
+          class="transition-all duration-300 ease-out"
+          :style="{ strokeDashoffset: step >= 3 ? 0 : 100 }"
+        />
+        <path
+          pathLength="100"
+          d="M 346 140 V 154 H 392 V 168"
+          fill="none"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          stroke-dasharray="100"
+          class="transition-all duration-300 ease-out"
+          :style="{ strokeDashoffset: step >= 3 ? 0 : 100 }"
+        />
+
+        <circle
+          cx="175" cy="32" r="2.5" fill="var(--bg-canvas)"
+          :stroke="step === 0 ? 'var(--accent)' : 'var(--border-strong)'"
+          stroke-width="1.4"
+        />
+
+        <circle
+          cx="74" cy="60" r="2.3" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.35"
+          class="transition-opacity duration-200 delay-150"
+          :class="step >= 1 ? 'opacity-100' : 'opacity-0'"
+        />
+
+        <circle
+          cx="278" cy="60" r="2.3" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.35"
+          class="transition-opacity duration-200 delay-150"
+          :class="step >= 2 ? 'opacity-100' : 'opacity-0'"
+        />
+        <circle
+          cx="278" cy="86" r="2.3" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.35"
+          class="transition-opacity duration-200 delay-150"
+          :class="step >= 2 ? 'opacity-100' : 'opacity-0'"
+        />
+        <circle
+          cx="192" cy="114" r="2.3" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.35"
+          class="transition-opacity duration-200 delay-250"
+          :class="step >= 2 ? 'opacity-100' : 'opacity-0'"
+        />
+        <circle
+          cx="346" cy="114" r="2.3" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.35"
+          class="transition-opacity duration-200 delay-250"
+          :class="step >= 2 ? 'opacity-100' : 'opacity-0'"
+        />
+
+        <circle
+          cx="346" cy="140" r="2.3" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.35"
+          class="transition-opacity duration-200"
+          :class="step >= 3 ? 'opacity-100' : 'opacity-0'"
+        />
+        <circle
+          cx="296" cy="168" r="2.3" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.35"
+          class="transition-opacity duration-200 delay-150"
+          :class="step >= 3 ? 'opacity-100' : 'opacity-0'"
+        />
+        <circle
+          cx="392" cy="168" r="2.3" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1.35"
+          class="transition-opacity duration-200 delay-150"
+          :class="step >= 3 ? 'opacity-100' : 'opacity-0'"
+        />
       </svg>
 
+      <!-- ROOT -->
       <div
-        class="pd-node-edge absolute left-[195px] -translate-x-1/2 top-[6px] h-[26px] flex items-center px-3 rounded-[4px] bg-[var(--bg-surface)] border text-[var(--text-primary)] whitespace-nowrap"
-        style="border-color: color-mix(in srgb, var(--accent) 55%, transparent)"
+        class="absolute left-[175px] -translate-x-1/2 top-[6px] h-[26px] flex items-center px-3 rounded-[2px] bg-[var(--bg-elevated)] border text-[var(--text-primary)] whitespace-nowrap transition-all duration-300"
+        :class="step === 0 ? 'border-[var(--accent)] shadow-[0_0_12px_color-mix(in_srgb,var(--accent)_25%,transparent)]' : 'border-[var(--border-strong)]'"
       >
-        List (2)
+        <span>List (2)</span>
       </div>
 
-      <span class="absolute left-[144px] -translate-x-1/2 top-[38px] px-1 bg-[var(--bg-canvas)] text-[10.5px] text-[var(--text-muted)] leading-none">items[0]</span>
-      <span class="absolute left-[247px] -translate-x-1/2 top-[38px] px-1 bg-[var(--bg-canvas)] text-[10.5px] text-[var(--text-muted)] leading-none">items[1]</span>
+      <!-- STEP 1 -->
+      <div
+        class="pointer-events-none absolute left-[124px] -translate-x-1/2 top-[40px] px-1 bg-[var(--bg-surface)] text-[10.5px] leading-none transition-all duration-300"
+        :class="step >= 1 ? 'opacity-100' : 'opacity-0'"
+      >
+        <span :class="step === 1 ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'">items[0]</span>
+      </div>
+      <div
+        class="absolute left-[74px] -translate-x-1/2 top-[60px] h-[26px] flex items-center px-3 rounded-[2px] bg-[var(--bg-elevated)] border text-[var(--accent)] whitespace-nowrap transition-all duration-300 ease-out"
+        :class="[
+          step >= 1 ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-2 scale-90 pointer-events-none',
+          step === 1 ? 'border-[var(--accent)] shadow-[0_0_10px_color-mix(in_srgb,var(--accent)_30%,transparent)]' : 'border-[var(--border-strong)]',
+        ]"
+      >
+        <span>Atom "quote"</span>
+      </div>
 
-      <div class="pd-node-edge absolute left-[94px] -translate-x-1/2 top-[60px] h-[26px] flex items-center px-3 rounded-[4px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--accent)] whitespace-nowrap">
-        Atom "quote"
+      <!-- STEP 2 -->
+      <div
+        class="pointer-events-none absolute left-[227px] -translate-x-1/2 top-[40px] px-1 bg-[var(--bg-surface)] text-[10.5px] leading-none transition-all duration-300"
+        :class="step >= 2 ? 'opacity-100' : 'opacity-0'"
+      >
+        <span class="text-[var(--text-muted)]">items[1]</span>
       </div>
-      <div class="pd-node-edge absolute left-[298px] -translate-x-1/2 top-[60px] h-[26px] flex items-center px-3 rounded-[4px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] whitespace-nowrap">
-        List (2)
+      <div
+        class="absolute left-[278px] -translate-x-1/2 top-[60px] h-[26px] flex items-center px-3 rounded-[2px] bg-[var(--bg-elevated)] border text-[var(--text-primary)] whitespace-nowrap transition-all duration-300 ease-out"
+        :class="[
+          step >= 2 ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-2 scale-90 pointer-events-none',
+          step === 2 ? 'border-[var(--accent)]' : 'border-[var(--border-hairline)]',
+        ]"
+      >
+        <span>List (2)</span>
       </div>
 
-      <div class="pd-node-edge absolute left-[212px] -translate-x-1/2 top-[114px] h-[26px] flex items-center px-3 rounded-[4px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--f-lit)] whitespace-nowrap">
-        Int 1
+      <div
+        class="absolute left-[192px] -translate-x-1/2 top-[114px] h-[26px] flex items-center px-3 rounded-[2px] bg-[var(--bg-elevated)] border whitespace-nowrap transition-all duration-300 ease-out delay-100"
+        :class="[
+          step >= 2 ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-2 scale-90 pointer-events-none',
+          step === 2 ? 'border-[var(--accent)] text-[var(--text-primary)] shadow-[0_0_8px_color-mix(in_srgb,var(--accent)_25%,transparent)]' : 'border-[var(--border-hairline)] text-[var(--f-lit)]',
+        ]"
+      >
+        <span>Int 1</span>
       </div>
-      <div class="pd-node-edge absolute left-[366px] -translate-x-1/2 top-[114px] h-[26px] flex items-center px-3 rounded-[4px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] whitespace-nowrap">
-        List (2)
+      <div
+        class="absolute left-[346px] -translate-x-1/2 top-[114px] h-[26px] flex items-center px-3 rounded-[2px] bg-[var(--bg-elevated)] border text-[var(--text-primary)] whitespace-nowrap transition-all duration-300 ease-out delay-100"
+        :class="[
+          step >= 2 ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-2 scale-90 pointer-events-none',
+          step === 2 ? 'border-[var(--accent)]' : 'border-[var(--border-hairline)]',
+        ]"
+      >
+        <span>List (2)</span>
       </div>
 
-      <div class="pd-node-edge absolute left-[316px] -translate-x-1/2 top-[168px] h-[26px] flex items-center px-3 rounded-[4px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--f-lit)] whitespace-nowrap">
-        Int 2
+      <!-- STEP 3 -->
+      <div
+        class="absolute left-[296px] -translate-x-1/2 top-[168px] h-[26px] flex items-center px-3 rounded-[2px] bg-[var(--bg-elevated)] border whitespace-nowrap transition-all duration-300 ease-out"
+        :class="[
+          step >= 3 ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-2 scale-90 pointer-events-none',
+          step === 3 && !isSettled ? 'border-[var(--ok)] text-[var(--text-primary)] shadow-[0_0_10px_color-mix(in_srgb,var(--ok)_30%,transparent)]' : 'border-[var(--border-hairline)] text-[var(--f-lit)]',
+        ]"
+      >
+        <span>Int 2</span>
       </div>
-      <div class="pd-node-edge absolute left-[412px] -translate-x-1/2 top-[168px] h-[26px] flex items-center px-3 rounded-[4px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--f-lit)] whitespace-nowrap">
-        Int 3
+      <div
+        class="absolute left-[392px] -translate-x-1/2 top-[168px] h-[26px] flex items-center px-3 rounded-[2px] bg-[var(--bg-elevated)] border whitespace-nowrap transition-all duration-300 ease-out delay-75"
+        :class="[
+          step >= 3 ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-2 scale-90 pointer-events-none',
+          step === 3 && !isSettled ? 'border-[var(--ok)] text-[var(--text-primary)] shadow-[0_0_10px_color-mix(in_srgb,var(--ok)_30%,transparent)]' : 'border-[var(--border-hairline)] text-[var(--f-lit)]',
+        ]"
+      >
+        <span>Int 3</span>
       </div>
     </div>
   </div>

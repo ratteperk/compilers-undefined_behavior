@@ -4,13 +4,20 @@ import { spawn } from 'node:child_process'
 import { chromium } from 'playwright-chromium'
 
 const args = new Set(process.argv.slice(2))
+const numArg = (name, fallback) => {
+    const hit = process.argv.find((a) => a.startsWith(`--${name}=`))
+    return hit ? Number(hit.slice(name.length + 3)) : fallback
+}
+
 const baseArg = process.argv.find((a) => a.startsWith('--url='))
 const BASE_URL = baseArg ? baseArg.slice(6).replace(/\/$/, '') : 'http://localhost:3030'
 const SAVE_SHOTS = args.has('--screenshots')
 const STRICT_WARN = args.has('--strict')
-const MAX_PROSE_WORDS = 65
-const MAX_CODE_LINES = 16
-const MIN_FONT_PX = 10.5
+const PROJECTOR_CONTRAST = args.has('--aaa')
+
+const MAX_PROSE_WORDS = numArg('max-words', 65)
+const MAX_CODE_LINES = numArg('max-code', 16)
+const MIN_FONT_PX = numArg('min-font', 10.5)
 
 function countSlides(mdPath) {
     const raw = fs.readFileSync(mdPath, 'utf8')
@@ -108,7 +115,7 @@ try {
         await page.waitForTimeout(120)
 
         const report = await page.evaluate(
-            ({ slideNo, maxProseWords, maxCodeLines, minFontPx }) => {
+            ({ slideNo, maxProseWords, maxCodeLines, minFontPx, projectorContrast }) => {
                 const errors = []
                 const warns = []
 
@@ -166,7 +173,7 @@ try {
                 }
 
                 // 4. Elements protruding out of slide box
-                root.querySelectorAll('.pd-card, pre.shiki, table, footer').forEach((el, idx) => {
+                root.querySelectorAll('.pd-card, .spec-ticks, .spec-matrix, pre.shiki, table, footer').forEach((el, idx) => {
                     const r = el.getBoundingClientRect()
                     if (r.width === 0 || r.height === 0) return
                     if (r.bottom > slideBox.bottom + 2 || r.right > slideBox.right + 2) {
@@ -174,7 +181,7 @@ try {
                     }
                 })
 
-                // 5. Sibling overlap check (ignore Slidev copy button and pointer-events:none SVGs)
+                // 5. Sibling overlap check
                 const containers = new Set()
                 root.querySelectorAll('.grid, .flex, .relative').forEach((c) => containers.add(c))
                 containers.forEach((parent) => {
@@ -199,7 +206,7 @@ try {
                     }
                 })
 
-                // 6. Prose word budget (excluding code, SVG, footer, stage stepper)
+                // 6. Prose word budget
                 const clone = root.cloneNode(true)
                 clone.querySelectorAll('pre, svg, footer, header > div:nth-child(2)').forEach((el) => el.remove())
                 const proseText = (clone.textContent || '')
@@ -211,7 +218,7 @@ try {
                     warns.push(`PROSE_DENSITY: ${proseWords} words (budget <= ${maxProseWords})`)
                 }
 
-                // 7. Font floor + WCAG contrast
+                // 7. Font floor + dynamic WCAG contrast (supports both dark and light themes)
                 const parseRgba = (str) => {
                     const m = str.match(/rgba?\(([^)]+)\)/)
                     if (!m) return [0, 0, 0, 0]
@@ -234,12 +241,15 @@ try {
                     })
                     return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
                 }
+                const rootBg = parseRgba(getComputedStyle(root).backgroundColor)
+                const baseBg = rootBg[3] > 0.9 ? rootBg : [10, 11, 13, 1]
+
                 const effectiveBg = (el) => {
                     const chain = []
                     for (let cur = el; cur && cur.nodeType === 1; cur = cur.parentElement) {
                         chain.push(parseRgba(getComputedStyle(cur).backgroundColor))
                     }
-                    let acc = [11, 13, 18, 1]
+                    let acc = baseBg
                     for (let i = chain.length - 1; i >= 0; i--) {
                         if (chain[i][3] > 0) acc = blend(chain[i], acc)
                     }
@@ -268,7 +278,7 @@ try {
                     const l2 = luminance(bg)
                     const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
                     const isLarge = fs >= 24 || (fs >= 18.66 && parseInt(cs.fontWeight, 10) >= 700)
-                    const minRatio = isLarge ? 3.0 : 4.5
+                    const minRatio = isLarge ? 3.0 : (projectorContrast ? 5.5 : 4.5)
                     if (ratio < minRatio) {
                         warns.push(`LOW_CONTRAST(${ratio.toFixed(2)}): "${txt.nodeValue.trim().slice(0, 32)}"`)
                     }
@@ -281,6 +291,7 @@ try {
                 maxProseWords: MAX_PROSE_WORDS,
                 maxCodeLines: MAX_CODE_LINES,
                 minFontPx: MIN_FONT_PX,
+                projectorContrast: PROJECTOR_CONTRAST,
             },
         )
 
